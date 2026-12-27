@@ -14,6 +14,18 @@ jobs:
       - name: Test and compile
         run: |
           python3 -B test_engine.py
+          python3 -B test_recovery.py
+          python3 - <<'PY'
+          import tempfile, subprocess
+          from pathlib import Path
+          with tempfile.TemporaryDirectory() as tmp:
+              ROOT = Path(tmp) / "cache"
+              __file__ = str(Path(tmp) / "prepare.py")
+              exec(Path("custom_components/homedroid_tinyasr/prepare.py").read_text().replace("from . import ROOT", ""))
+              ensure_runtime()
+              (ROOT / "hd-asr").chmod(0o755)
+              subprocess.run(["./hd-asr", "uk"], cwd=ROOT, input=bytes(16000), check=True)
+          PY
           rustup target add aarch64-unknown-linux-musl
           cargo build --release --target aarch64-unknown-linux-musl
       - name: Assemble and test offline runtime

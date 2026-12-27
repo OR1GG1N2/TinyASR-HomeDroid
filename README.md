@@ -17,3 +17,7 @@ Engine source https://crates.io/crates/tinyasr/0.1.0 and https://github.com/dkar
 Model and training sources https://huggingface.co/TelegramMessenger/TinyASR
 Silero VAD (MIT) https://github.com/snakers4/silero-vad
 Build instructions and exact build steps in .github/workflows/release.yml. Only public upstream weights and source files are used.
+
+### 0.2.1
+
+Файлы движка хранятся отдельно в .homedroid_tinyasr в папке конфигурации. Если и пакет, и кеш неполны, интеграция загружает исходный релиз v0.2.0 с GitHub и проверяет SHA-256 до распаковки. При полном удалении можно также удалить этот кеш. Для обновления перезапустите Home Assistant. Повторно добавлять настроенную интеграцию не нужно.
