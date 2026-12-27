@@ -1,0 +1,40 @@
+name: ARM64 Marketplace release
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test and compile
+        run: |
+          python3 -B test_engine.py
+          rustup target add aarch64-unknown-linux-musl
+          cargo build --release --target aarch64-unknown-linux-musl
+      - name: Assemble and test offline runtime
+        run: |
+          set -eo pipefail
+          runtime=custom_components/homedroid_tinyasr/runtime
+          mkdir -p "$runtime"
+          cp target/aarch64-unknown-linux-musl/release/hd-asr "$runtime/"
+          cd "$runtime"
+          for f in en-ru-uk.tzf silero_vad.onnx; do
+            curl -fsSL --retry 3 "https://huggingface.co/TelegramMessenger/TinyASR/resolve/main/models/$f.gz" | gzip -dc > "$f"
+          done
+          for lang in ru uk en; do
+            head -c 32000 /dev/zero | ./hd-asr "$lang"
+          done
+          python3 -c 'import hashlib,json,pathlib; print(json.dumps({p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in pathlib.Path(".").iterdir() if p.name!="checks.json"}))' > checks.json
+          cd ..
+          zip -qr ../../homedroid_tinyasr.zip .
+      - name: Publish tested package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(jq -r .version custom_components/homedroid_tinyasr/manifest.json)
+          gh release create "v$version" homedroid_tinyasr.zip Cargo.lock --target "$GITHUB_SHA" --title "TinyASR HomeDroid $version" --notes "HomeDroid Alpine ARM64 • ru, uk, en • Offline STT. Model from TelegramMessenger/TinyASR, Silero VAD, tinyasr 0.1.0."
