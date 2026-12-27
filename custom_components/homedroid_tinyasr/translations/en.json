@@ -1,0 +1,13 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "TinyASR HomeDroid",
+        "description": "Recognize speech locally on this phone."
+      }
+    },
+    "abort": {
+      "missing": "TinyASR needs Alpine ARM64 and the release ZIP. Check Home Assistant logs."
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "TinyASR HomeDroid",
+        "description": "Р РѕР·РїС–Р·РЅР°РІР°С‚Рё РјРѕРІР»РµРЅРЅСЏ Р»РѕРєР°Р»СЊРЅРѕ РЅР° С‚РµР»РµС„РѕРЅС–."
+      }
+    },
+    "abort": {
+      "missing": "Не вдалося запустити TinyASR. Потрібні Alpine ARM64 та ZIP із релізу. Перевірте журнал Home Assistant."
+    }
+  }
+}
